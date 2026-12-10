@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HTTQSReels</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            color: #fff;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            min-height: 100dvh;
+        }
+
+        img {
+            user-select: none;
+            -webkit-user-drag: none;
+            pointer-events: none;
+        }
+
+        .screen {
+            display: none;
+            min-height: 100dvh;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .top-bar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.92);
+            backdrop-filter: blur(12px);
+        }
+
+        .brand {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .brand em {
+            color: #ff2d55;
+            font-style: normal;
+        }
+
+        .back-button {
+            width: 38px;
+            height: 38px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .search-box {
+            padding: 0 16px 14px;
+            background: rgba(0, 0, 0, 0.92);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 13px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: #161616;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: #ff2d55;
+        }
+
+        .content {
+            padding: 16px 16px 48px;
+        }
+
+        .section-title {
+            margin: 8px 0 14px;
+            font-size: 15px;
+            font-weight: 700;
+            opacity: 0.9;
+        }
+
+        .series-grid {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 14px;
+        }
+
+        .episode-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 14px;
+        }
+
+        .series-card {
+            position: relative;
+            overflow: visible;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: #121212;
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+
+        .series-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(255, 45, 85, 0.55);
+        }
+
+        .series-cover {
+            position: relative;
+            aspect-ratio: 2 / 3;
+            overflow: hidden;
+            background: #1c1c1c;
+        }
+
+        .series-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .episode-count {
+            position: absolute;
+            right: 8px;
+            bottom: 8px;
+            padding: 5px 9px;
+            background: rgba(0, 0, 0, 0.78);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .series-name {
+            padding: 10px 12px 12px;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .global-tooltip {
+            position: fixed;
+            z-index: 9999;
+            width: 240px;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: #0a0a0a;
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.9);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.12s ease;
+        }
+
+        .global-tooltip.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .tooltip-title {
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.35;
+        }
+
+        .tooltip-meta {
+            margin-top: 6px;
+            font-size: 11px;
+            opacity: 0.7;
+        }
+
+        .serie-hero {
+            position: relative;
+            height: 56vh;
+            min-height: 380px;
+            max-height: 620px;
+            margin: -16px -16px 18px;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .serie-hero-image,
+        .serie-hero-preview {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border: 0;
+        }
+
+        .serie-hero-image {
+            opacity: 0.55;
+            transition: opacity 1s ease;
+        }
+
+        .serie-hero-image.hide {
+            opacity: 0;
+        }
+
+        .serie-hero-preview {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s ease;
+        }
+
+        .serie-hero-preview.ready {
+            opacity: 0.5;
+        }
+
+        .serie-hero-shade {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.15) 45%, rgba(0, 0, 0, 0.85) 100%);
+        }
+
+        .serie-hero-content {
+            position: absolute;
+            right: 16px;
+            bottom: 18px;
+            left: 16px;
+            z-index: 3;
+        }
+
+        .serie-play-icon {
+            display: grid;
+            place-items: center;
+            width: 46px;
+            height: 46px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            background: rgba(0, 0, 0, 0.35);
+            font-size: 18px;
+        }
+
+        .serie-title {
+            margin-bottom: 6px;
+            font-size: 22px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .serie-meta {
+            font-size: 13px;
+            opacity: 0.75;
+        }
+
+        .primary-button {
+            display: inline-block;
+            margin-top: 14px;
+            padding: 12px 18px;
+            border: 0;
+            background: #ff2d55;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .episode-button {
+            display: flex;
+            gap: 10px;
+            padding: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: #131313;
+            color: #fff;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .episode-button:hover {
+            border-color: #ff2d55;
+        }
+
+        .episode-thumb {
+            flex-shrink: 0;
+            width: 72px;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            background: #1c1c1c;
+        }
+
+        .episode-main {
+            min-width: 0;
+        }
+
+        .episode-number {
+            margin-bottom: 4px;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .episode-title {
+            font-size: 11px;
+            opacity: 0.7;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .episode-duration {
+            margin-top: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            opacity: 0.55;
+        }
+
+        #player {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: none;
+            background: #000;
+        }
+
+        #player.active {
+            display: block;
+        }
+
+        #feed {
+            height: 100dvh;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            scrollbar-width: none;
+        }
+
+        #feed::-webkit-scrollbar {
+            display: none;
+        }
+
+        .video-card {
+            position: relative;
+            height: 100dvh;
+            scroll-snap-align: start;
+            display: grid;
+            place-items: center;
+            background: #000;
+        }
+
+        .player-wrapper {
+            position: relative;
+            width: min(100vw, calc(100dvh * 9 / 16));
+            height: 100dvh;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .player-wrapper iframe {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        .video-info {
+            position: absolute;
+            right: 96px;
+            bottom: 96px;
+            left: 16px;
+            z-index: 5;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .video-info.hide {
+            opacity: 0;
+        }
+
+        .video-title {
+            margin-bottom: 5px;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .video-meta {
+            font-size: 12px;
+            opacity: 0.85;
+        }
+
+        .player-top {
+            position: absolute;
+            top: 0;
+            right: 0;
+            left: 0;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.75), transparent);
+        }
+
+        #loader,
+        #error {
+            position: fixed;
+            right: 16px;
+            bottom: 24px;
+            left: 16px;
+            z-index: 200;
+            display: none;
+            padding: 12px 14px;
+            font-size: 13px;
+        }
+
+        #loader {
+            background: rgba(0, 0, 0, 0.85);
+            text-align: center;
+        }
+
+        #error {
+            border: 1px solid #ff2d55;
+            background: #2b0d12;
+            color: #ffd7dd;
+        }
+
+        @media (min-width: 520px) {
+            .player-wrapper {
+                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+            }
+        }
+    </style>
+</head>
+
+<body>
+<section id="home" class="screen active">
+    <header class="top-bar">
+        <div class="brand">HTTQS<em>Reels</em></div>
+    </header>
+
+    <div class="search-box">
+        <input
+                id="search"
+                class="search-input"
+                type="search"
+                placeholder="Buscar serie…"
+                autocomplete="off"
+        />
+    </div>
+
+    <div class="content">
+        <h2 id="home-title" class="section-title">Todas las series</h2>
+        <div id="series-grid" class="series-grid"></div>
+    </div>
+</section>
+
+<section id="serie" class="screen">
+    <header class="top-bar">
+        <button class="back-button" data-action="home">←</button>
+        <div class="brand">HTTQS<em>Reels</em></div>
+    </header>
+
+    <div class="content">
+        <div id="serie-details"></div>
+        <h2 id="episodes-title" class="section-title">Episodios</h2>
+        <div id="episode-list" class="episode-list"></div>
+    </div>
+</section>
+
+<section id="player" class="screen">
+    <div id="feed"></div>
+
+    <div class="player-top">
+        <button class="back-button" data-action="close-player">←</button>
+    </div>
+</section>
+
+<div id="loader">Cargando catálogo…</div>
+<div id="error"></div>
+
+<div id="global-tooltip" class="global-tooltip">
+    <div id="tooltip-title" class="tooltip-title"></div>
+    <div id="tooltip-meta" class="tooltip-meta"></div>
+</div>
+
+<script>
+    const DAILYMOTION_CHANNELS = [
+        "https://www.dailymotion.com/user/AmorProhibidoSDDramaNoche",
+        "https://www.dailymotion.com/user/SenderoDramaES",
+        "https://www.dailymotion.com/user/BuenosDiasDramaStudios",
+        "https://www.dailymotion.com/user/MareaAltaES"
+    ];
+
+    const API_BASE = "https://api.dailymotion.com";
+    const PLAYER_ID = "x8lr5";
+    const MAX_PAGES_PER_CHANNEL = 30;
+    const REQUEST_TIMEOUT = 20000;
+
+    const videoFields = [
+        "id",
+        "title",
+        "description",
+        "duration",
+        "created_time",
+        "views_total",
+        "thumbnail_480_url",
+        "thumbnail_720_url",
+        "url"
+    ].join(",");
+
+    const screens = {
+        home: document.getElementById("home"),
+        serie: document.getElementById("serie"),
+        player: document.getElementById("player")
+    };
+
+    const seriesGrid = document.getElementById("series-grid");
+    const searchInput = document.getElementById("search");
+    const homeTitle = document.getElementById("home-title");
+    const serieDetails = document.getElementById("serie-details");
+    const episodeList = document.getElementById("episode-list");
+    const episodesTitle = document.getElementById("episodes-title");
+    const feed = document.getElementById("feed");
+    const loader = document.getElementById("loader");
+    const errorBox = document.getElementById("error");
+
+    const globalTooltip = document.getElementById("global-tooltip");
+    const tooltipTitle = document.getElementById("tooltip-title");
+    const tooltipMeta = document.getElementById("tooltip-meta");
+
+    let catalog = [];
+    let currentSerie = null;
+    let tooltipHideTimer = null;
+    let previewToken = 0;
+    let heroPreviewIframe = null;
+    let heroPreviewTimers = [];
+
+    function extractUsername(channelUrl) {
+        const match = String(channelUrl || "").match(/\/user\/([^/?#]+)/i);
+
+        if (!match) {
+            throw new Error(`URL de canal inválida: ${channelUrl}`);
+        }
+
+        return decodeURIComponent(match[1]);
+    }
+
+    function cleanTitle(title) {
+        return String(title || "")
+            .replace(/\s+/g, " ")
+            .trim();
+    }
+
+    function normalizeEpisode(value) {
+        const number = Number(value);
+
+        if (!Number.isFinite(number)) return null;
+        if (number >= 1900 && number <= 2100) return null;
+
+        return number;
+    }
+
+    function detectEpisode(title) {
+        const text = cleanTitle(title);
+
+        const labeled = text.match(
+            /\b(?:cap(?:itulo)?|ep(?:isodio)?)\s*[:.\-]?\s*(\d{1,4})\b/i
+        );
+
+        if (labeled) {
+            return normalizeEpisode(labeled[1]);
+        }
+
+        const trailing = text.match(/(?:^|\s)(\d{1,4})\s*$/i);
+
+        if (trailing) {
+            return normalizeEpisode(trailing[1]);
+        }
+
+        const beforeTag = text.match(
+            /(?:^|\s)(\d{1,4})\s*(?:lat|latino|esp|español|sub|subtitulado)\s*$/i
+        );
+
+        if (beforeTag) {
+            return normalizeEpisode(beforeTag[1]);
+        }
+
+        return null;
+    }
+
+    function buildSeriesName(title, episode) {
+        let name = cleanTitle(title);
+
+        if (episode !== null) {
+            name = name.replace(
+                new RegExp(
+                        `\\b(?:cap(?:itulo)?|ep(?:isodio)?)\\s*[:.\\-]?\\s*${episode}\\b`,
+                    "i"
+                ),
+                " "
+            );
+
+            name = name.replace(
+                new RegExp(
+                        `(?:^|\\s)${episode}\\s*(?:lat|latino|esp|español|sub|subtitulado)?\\s*$`,
+                    "i"
+                ),
+                " "
+            );
+        }
+
+        name = name
+            .replace(/\b(?:lat|latino|esp|español|sub|subtitulado)\b/gi, " ")
+            .replace(/[✪★☆•·|_\-]+/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+
+        return name || cleanTitle(title);
+    }
+
+    function normalizeSeriesKey(name) {
+        return String(name || "")
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/[^a-z0-9]/g, "");
+    }
+
+    async function fetchJsonDirect(url) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT);
+
+        try {
+            const response = await fetch(url, {
+                signal: controller.signal,
+                headers: {
+                    Accept: "application/json"
+                }
+            });
+
+            const text = await response.text();
+
+            if (!response.ok) {
+                throw new Error(`Dailymotion respondió ${response.status}: ${text}`);
+            }
+
+            try {
+                return JSON.parse(text);
+            } catch {
+                throw new Error("Dailymotion devolvió una respuesta JSON inválida.");
+            }
+        } finally {
+            clearTimeout(timeout);
+        }
+    }
+
+    async function fetchJson(url) {
+        try {
+            return await fetchJsonDirect(url);
+        } catch (error) {
+            const proxyUrl =
+                "https://api.allorigins.win/raw?url=" + encodeURIComponent(url);
+
+            return await fetchJsonDirect(proxyUrl);
+        }
+    }
+
+    async function fetchChannelVideos(username) {
+        const videos = [];
+        let page = 1;
+        let hasMore = true;
+
+        while (hasMore && page <= MAX_PAGES_PER_CHANNEL) {
+            const url =
+                `${API_BASE}/user/${encodeURIComponent(username)}/videos` +
+                `?page=${page}&limit=100` +
+                `&fields=${encodeURIComponent(videoFields)}` +
+                `&sort=recent`;
+
+            const data = await fetchJson(url);
+            const list = Array.isArray(data.list) ? data.list : [];
+
+            videos.push(...list);
+
+            hasMore = Boolean(data.has_more) && list.length > 0;
+            page += 1;
+        }
+
+        return videos;
+    }
+
+    async function fetchAllVideos() {
+        const usernames = DAILYMOTION_CHANNELS.map(extractUsername);
+
+        const results = await Promise.allSettled(
+            usernames.map(username => fetchChannelVideos(username))
+        );
+
+        const videos = [];
+        const warnings = [];
+
+        results.forEach((result, index) => {
+            if (result.status === "fulfilled") {
+                videos.push(...result.value);
+            } else {
+                warnings.push(`@${usernames[index]}: ${result.reason.message}`);
+            }
+        });
+
+        if (!videos.length && warnings.length) {
+            throw new Error(warnings.join(" | "));
+        }
+
+        return {
+            videos,
+            warnings
+        };
+    }
+
+    function buildCatalog(videos) {
+        const seriesMap = new Map();
+
+        for (const video of videos) {
+            const title = cleanTitle(video.title);
+            const episode = detectEpisode(title);
+            const seriesName = buildSeriesName(title, episode);
+            const key = normalizeSeriesKey(seriesName);
+
+            if (!key) continue;
+
+            if (!seriesMap.has(key)) {
+                seriesMap.set(key, {
+                    id: key,
+                    name: seriesName,
+                    thumbnail: video.thumbnail_720_url || video.thumbnail_480_url || "",
+                    episodes: []
+                });
+            }
+
+            seriesMap.get(key).episodes.push({
+                id: video.id,
+                title,
+                episode,
+                duration: video.duration || 0,
+                views: video.views_total || 0,
+                thumbnail: video.thumbnail_480_url || "",
+                url: video.url || `https://www.dailymotion.com/video/${video.id}`
+            });
+        }
+
+        const series = Array.from(seriesMap.values()).map(serie => {
+            const numbered = serie.episodes
+                .filter(item => item.episode !== null)
+                .sort((a, b) => a.episode - b.episode);
+
+            const unnumbered = serie.episodes
+                .filter(item => item.episode === null)
+                .sort((a, b) => a.title.localeCompare(b.title, "es"));
+
+            serie.episodes = [...numbered, ...unnumbered];
+            serie.episodeCount = serie.episodes.length;
+
+            return serie;
+        });
+
+        series.sort((a, b) => a.name.localeCompare(b.name, "es"));
+
+        return series;
+    }
+
+    function showScreen(name) {
+        Object.values(screens).forEach(screen => screen.classList.remove("active"));
+        screens[name].classList.add("active");
+    }
+
+    function showError(message) {
+        errorBox.textContent = message;
+        errorBox.style.display = "block";
+
+        setTimeout(() => {
+            errorBox.style.display = "none";
+        }, 8000);
+    }
+
+    function formatViews(value) {
+        if (!value) return "0 vistas";
+
+        if (value >= 1000000) return `${(value / 1000000).toFixed(1)}M vistas`;
+        if (value >= 1000) return `${(value / 1000).toFixed(1)}K vistas`;
+
+        return `${value} vistas`;
+    }
+
+    function formatDuration(seconds) {
+        const total = Math.max(0, Math.floor(seconds || 0));
+        const hours = Math.floor(total / 3600);
+        const minutes = Math.floor((total % 3600) / 60);
+        const rest = String(total % 60).padStart(2, "0");
+
+        if (hours > 0) {
+            return `${hours}:${String(minutes).padStart(2, "0")}:${rest}`;
+        }
+
+        return `${minutes}:${rest}`;
+    }
+
+    function stopHeroPreview() {
+        previewToken += 1;
+
+        heroPreviewTimers.forEach(timer => clearTimeout(timer));
+        heroPreviewTimers = [];
+
+        if (heroPreviewIframe) {
+            heroPreviewIframe.classList.remove("ready");
+            heroPreviewIframe.src = "about:blank";
+            heroPreviewIframe = null;
+        }
+
+        const heroImage = serieDetails.querySelector(".serie-hero-image");
+        if (heroImage) heroImage.classList.remove("hide");
+    }
+
+    function showTooltip(serie, card) {
+        clearTimeout(tooltipHideTimer);
+
+        const isMultiple = serie.episodes.length > 1;
+
+        tooltipTitle.textContent = serie.name;
+        tooltipMeta.textContent = isMultiple
+            ? `${serie.episodes.length} videos`
+            : `${formatDuration(serie.episodes[0]?.duration || 0)} de duración`;
+
+        globalTooltip.classList.add("visible");
+
+        const rect = card.getBoundingClientRect();
+        const tooltipRect = globalTooltip.getBoundingClientRect();
+
+        let left = rect.left + rect.width / 2 - tooltipRect.width / 2;
+        left = Math.max(8, Math.min(left, window.innerWidth - tooltipRect.width - 8));
+
+        let top = rect.top - tooltipRect.height - 8;
+
+        if (top < 8) {
+            top = rect.bottom + 8;
+        }
+
+        if (top + tooltipRect.height > window.innerHeight - 8) {
+            top = Math.max(8, window.innerHeight - tooltipRect.height - 8);
+        }
+
+        globalTooltip.style.left = `${left}px`;
+        globalTooltip.style.top = `${top}px`;
+    }
+
+    function hideTooltip() {
+        globalTooltip.classList.remove("visible");
+    }
+
+    function createSeriesCard(serie) {
+        const card = document.createElement("article");
+        card.className = "series-card";
+
+        const isMultiple = serie.episodes.length > 1;
+
+        const badge = isMultiple
+            ? `${serie.episodes.length} videos`
+            : formatDuration(serie.episodes[0]?.duration || 0);
+
+        card.innerHTML = `
+        <div class="series-cover">
+          ${serie.thumbnail ? `<img src="${serie.thumbnail}" alt="" loading="lazy" draggable="false">` : ""}
+          <span class="episode-count">${badge}</span>
+        </div>
+        <div class="series-name"></div>
+      `;
+
+        card.querySelector(".series-name").textContent = serie.name;
+
+        let pressTimer = null;
+        let longPressed = false;
+
+        function clearPress() {
+            clearTimeout(pressTimer);
+            pressTimer = null;
+        }
+
+        card.addEventListener("mouseenter", () => {
+            showTooltip(serie, card);
+        });
+
+        card.addEventListener("mouseleave", () => {
+            tooltipHideTimer = setTimeout(hideTooltip, 80);
+        });
+
+        card.addEventListener("pointerdown", () => {
+            longPressed = false;
+            clearPress();
+
+            pressTimer = setTimeout(() => {
+                showTooltip(serie, card);
+                longPressed = true;
+            }, 450);
+        });
+
+        card.addEventListener("pointerup", () => {
+            clearPress();
+
+            setTimeout(() => {
+                hideTooltip();
+            }, 1200);
+        });
+
+        card.addEventListener("pointercancel", () => {
+            clearPress();
+            hideTooltip();
+        });
+
+        card.addEventListener("click", () => {
+            if (longPressed) {
+                longPressed = false;
+                return;
+            }
+
+            hideTooltip();
+            openSerie(serie.id);
+        });
+
+        return card;
+    }
+
+    function renderCatalog() {
+        const query = searchInput.value.trim().toLowerCase();
+        const filtered = catalog.filter(serie =>
+            serie.name.toLowerCase().includes(query)
+        );
+
+        homeTitle.textContent = query
+            ? `${filtered.length} resultado${filtered.length === 1 ? "" : "s"}`
+            : `Todas las series (${catalog.length})`;
+
+        seriesGrid.innerHTML = "";
+
+        if (!filtered.length) {
+            seriesGrid.innerHTML = `
+          <p style="opacity:.7; grid-column:1/-1">
+            No se encontraron series con ese nombre.
+          </p>
+        `;
+
+            return;
+        }
+
+        filtered.forEach(serie => seriesGrid.appendChild(createSeriesCard(serie)));
+    }
+
+    function openSerie(serieId) {
+        const serie = catalog.find(item => item.id === serieId);
+
+        if (!serie) return;
+
+        stopHeroPreview();
+
+        currentSerie = serie;
+
+        const isMultiple = serie.episodes.length > 1;
+
+        const serieMeta = isMultiple
+            ? `${serie.episodes.length} videos disponibles`
+            : `${formatDuration(serie.episodes[0]?.duration || 0)} de duración`;
+
+        const playLabel = isMultiple
+            ? "Ver desde el episodio 1"
+            : "Ver ahora";
+
+        const previewVideo = serie.episodes[0];
+        const token = previewToken;
+
+        episodesTitle.style.display = isMultiple ? "block" : "none";
+
+        serieDetails.innerHTML = `
+        <div class="serie-hero">
+          ${serie.thumbnail ? `<img class="serie-hero-image" src="${serie.thumbnail}" alt="" draggable="false">` : ""}
+          <iframe class="serie-hero-preview" title="Preview" allow="autoplay; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <div class="serie-hero-shade"></div>
+
+          <div class="serie-hero-content">
+            <h1 class="serie-title"></h1>
+            <p class="serie-meta">${serieMeta}</p>
+            <button class="primary-button" data-action="play-first">
+              ${playLabel}
+            </button>
+          </div>
+        </div>
+      `;
+
+        serieDetails.querySelector(".serie-title").textContent = serie.name;
+
+        serieDetails
+            .querySelector('[data-action="play-first"]')
+            .addEventListener("click", () => openPlayer(serie.episodes, 0));
+
+        const heroImage = serieDetails.querySelector(".serie-hero-image");
+        const heroPreview = serieDetails.querySelector(".serie-hero-preview");
+
+        heroPreviewIframe = heroPreview;
+
+        if (previewVideo) {
+            const startTimer = setTimeout(() => {
+                if (token !== previewToken) return;
+
+                if (heroImage) heroImage.classList.add("hide");
+
+                const maxStart = Math.max(1, (previewVideo.duration || 20) - 10);
+                const randomStart = Math.floor(Math.random() * maxStart);
+
+                heroPreview.src =
+                    `https://geo.dailymotion.com/player/${PLAYER_ID}.html` +
+                    `?video=${encodeURIComponent(previewVideo.id)}` +
+                    `&autoplay=1&mute=1&start=${randomStart}`;
+
+                heroPreview.addEventListener("load", () => {
+                    if (token !== previewToken) return;
+                    heroPreview.classList.add("ready");
+                }, { once: true });
+
+                const stopTimer = setTimeout(() => {
+                    if (token !== previewToken) return;
+
+                    heroPreview.classList.remove("ready");
+                    heroPreview.src = "about:blank";
+
+                    if (heroImage) heroImage.classList.remove("hide");
+                }, 10000);
+
+                heroPreviewTimers.push(stopTimer);
+            }, 2000);
+
+            heroPreviewTimers.push(startTimer);
+        }
+
+        episodeList.innerHTML = "";
+
+        if (isMultiple) {
+            serie.episodes.forEach((episode, index) => {
+                const button = document.createElement("button");
+                button.className = "episode-button";
+
+                const label = episode.episode !== null
+                    ? `Episodio ${episode.episode}`
+                    : "Video";
+
+                button.innerHTML = `
+              ${episode.thumbnail ? `<img class="episode-thumb" src="${episode.thumbnail}" alt="" loading="lazy" draggable="false">` : ""}
+              <div class="episode-main">
+                <div class="episode-number"></div>
+                <div class="episode-title"></div>
+                <div class="episode-duration"></div>
+              </div>
+            `;
+
+                button.querySelector(".episode-number").textContent = label;
+                button.querySelector(".episode-title").textContent = episode.title;
+                button.querySelector(".episode-duration").textContent =
+                    formatDuration(episode.duration);
+
+                button.addEventListener("click", () => openPlayer(serie.episodes, index));
+
+                episodeList.appendChild(button);
+            });
+        }
+
+        showScreen("serie");
+        window.scrollTo(0, 0);
+    }
+
+    function createVideoCard(video) {
+        const card = document.createElement("section");
+        card.className = "video-card";
+
+        card.innerHTML = `
+        <div class="player-wrapper">
+          <iframe
+            src="https://geo.dailymotion.com/player/${PLAYER_ID}.html?video=${encodeURIComponent(video.id)}"
+            loading="lazy"
+            allowfullscreen
+            allow="autoplay; fullscreen; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+          ></iframe>
+
+          <div class="video-info">
+            <div class="video-title"></div>
+            <div class="video-meta"></div>
+          </div>
+        </div>
+      `;
+
+        const info = card.querySelector(".video-info");
+
+        card.querySelector(".video-title").textContent = video.title;
+        card.querySelector(".video-meta").textContent =
+            `${formatDuration(video.duration)} • ${formatViews(video.views)}`;
+
+        setTimeout(() => {
+            info.classList.add("hide");
+        }, 3000);
+
+        return card;
+    }
+
+    function openPlayer(episodes, startIndex) {
+        stopHeroPreview();
+        feed.innerHTML = "";
+
+        episodes
+            .slice(startIndex)
+            .forEach(video => feed.appendChild(createVideoCard(video)));
+
+        showScreen("player");
+        feed.scrollTop = 0;
+    }
+
+    document.addEventListener("click", event => {
+        const action = event.target.closest("[data-action]")?.dataset.action;
+
+        if (action === "home") {
+            stopHeroPreview();
+            showScreen("home");
+        }
+
+        if (action === "close-player") {
+            feed.innerHTML = "";
+            showScreen("serie");
+        }
+    });
+
+    document.addEventListener("contextmenu", event => {
+        if (event.target instanceof HTMLImageElement) {
+            event.preventDefault();
+        }
+    });
+
+    document.addEventListener("dragstart", event => {
+        if (event.target instanceof HTMLImageElement) {
+            event.preventDefault();
+        }
+    });
+
+    searchInput.addEventListener("input", renderCatalog);
+
+    async function loadCatalog() {
+        loader.style.display = "block";
+
+        try {
+            const data = await fetchAllVideos();
+            catalog = buildCatalog(data.videos);
+
+            renderCatalog();
+
+            if (Array.isArray(data.warnings) && data.warnings.length) {
+                showError(data.warnings[0]);
+            }
+        } catch (error) {
+            console.error(error);
+            showError(error.message);
+        } finally {
+            loader.style.display = "none";
+        }
+    }
+
+    loadCatalog();
+</script>
+</body>
+</html>
