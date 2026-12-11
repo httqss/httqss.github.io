@@ -201,33 +201,13 @@
             background: #000;
         }
 
-        .serie-hero-image,
-        .serie-hero-preview {
+        .serie-hero-image {
             position: absolute;
             inset: 0;
             width: 100%;
             height: 100%;
             object-fit: cover;
-            border: 0;
-        }
-
-        .serie-hero-image {
             opacity: 0.55;
-            transition: opacity 1s ease;
-        }
-
-        .serie-hero-image.hide {
-            opacity: 0;
-        }
-
-        .serie-hero-preview {
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 1s ease;
-        }
-
-        .serie-hero-preview.ready {
-            opacity: 0.5;
         }
 
         .serie-hero-shade {
@@ -242,17 +222,6 @@
             bottom: 18px;
             left: 16px;
             z-index: 3;
-        }
-
-        .serie-play-icon {
-            display: grid;
-            place-items: center;
-            width: 46px;
-            height: 46px;
-            margin-bottom: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.45);
-            background: rgba(0, 0, 0, 0.35);
-            font-size: 18px;
         }
 
         .serie-title {
@@ -544,9 +513,6 @@
     let catalog = [];
     let currentSerie = null;
     let tooltipHideTimer = null;
-    let previewToken = 0;
-    let heroPreviewIframe = null;
-    let heroPreviewTimers = [];
 
     function extractUsername(channelUrl) {
         const match = String(channelUrl || "").match(/\/user\/([^/?#]+)/i);
@@ -817,20 +783,62 @@
         return `${minutes}:${rest}`;
     }
 
-    function stopHeroPreview() {
-        previewToken += 1;
-
-        heroPreviewTimers.forEach(timer => clearTimeout(timer));
-        heroPreviewTimers = [];
-
-        if (heroPreviewIframe) {
-            heroPreviewIframe.classList.remove("ready");
-            heroPreviewIframe.src = "about:blank";
-            heroPreviewIframe = null;
+    function findSerieByVideoId(videoId) {
+        for (const serie of catalog) {
+            const episode = serie.episodes.find(item => item.id === videoId);
+            if (episode) return { serie, episode };
         }
 
-        const heroImage = serieDetails.querySelector(".serie-hero-image");
-        if (heroImage) heroImage.classList.remove("hide");
+        return null;
+    }
+
+    function routeToSerie(serie) {
+        if (!serie || !serie.episodes[0]) return;
+        history.pushState({}, "", `#/v/${encodeURIComponent(serie.episodes[0].id)}`);
+    }
+
+    function routeToPlayer(video) {
+        if (!video) return;
+        history.pushState({}, "", `#/w/${encodeURIComponent(video.id)}`);
+    }
+
+    function routeToHome() {
+        history.pushState({}, "", "#/");
+    }
+
+    function handleRoute() {
+        if (!catalog.length) return;
+
+        const hash = location.hash.replace(/^#/, "");
+
+        if (hash.startsWith("/w/")) {
+            const videoId = decodeURIComponent(hash.slice(3));
+            const found = findSerieByVideoId(videoId);
+
+            if (!found) {
+                showScreen("home");
+                return;
+            }
+
+            const index = found.serie.episodes.findIndex(item => item.id === videoId);
+            openPlayer(found.serie.episodes, index >= 0 ? index : 0, false);
+            return;
+        }
+
+        if (hash.startsWith("/v/")) {
+            const videoId = decodeURIComponent(hash.slice(3));
+            const found = findSerieByVideoId(videoId);
+
+            if (!found) {
+                showScreen("home");
+                return;
+            }
+
+            openSerie(found.serie.id, false);
+            return;
+        }
+
+        showScreen("home");
     }
 
     function showTooltip(serie, card) {
@@ -966,14 +974,16 @@
         filtered.forEach(serie => seriesGrid.appendChild(createSeriesCard(serie)));
     }
 
-    function openSerie(serieId) {
+    function openSerie(serieId, updateRoute = true) {
         const serie = catalog.find(item => item.id === serieId);
 
         if (!serie) return;
 
-        stopHeroPreview();
+        hideTooltip();
 
         currentSerie = serie;
+
+        if (updateRoute) routeToSerie(serie);
 
         const isMultiple = serie.episodes.length > 1;
 
@@ -985,15 +995,11 @@
             ? "Ver desde el episodio 1"
             : "Ver ahora";
 
-        const previewVideo = serie.episodes[0];
-        const token = previewToken;
-
         episodesTitle.style.display = isMultiple ? "block" : "none";
 
         serieDetails.innerHTML = `
         <div class="serie-hero">
           ${serie.thumbnail ? `<img class="serie-hero-image" src="${serie.thumbnail}" alt="" draggable="false">` : ""}
-          <iframe class="serie-hero-preview" title="Preview" allow="autoplay; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
           <div class="serie-hero-shade"></div>
 
           <div class="serie-hero-content">
@@ -1011,45 +1017,6 @@
         serieDetails
             .querySelector('[data-action="play-first"]')
             .addEventListener("click", () => openPlayer(serie.episodes, 0));
-
-        const heroImage = serieDetails.querySelector(".serie-hero-image");
-        const heroPreview = serieDetails.querySelector(".serie-hero-preview");
-
-        heroPreviewIframe = heroPreview;
-
-        if (previewVideo) {
-            const startTimer = setTimeout(() => {
-                if (token !== previewToken) return;
-
-                if (heroImage) heroImage.classList.add("hide");
-
-                const maxStart = Math.max(1, (previewVideo.duration || 20) - 10);
-                const randomStart = Math.floor(Math.random() * maxStart);
-
-                heroPreview.src =
-                    `https://geo.dailymotion.com/player/${PLAYER_ID}.html` +
-                    `?video=${encodeURIComponent(previewVideo.id)}` +
-                    `&autoplay=1&mute=1&start=${randomStart}`;
-
-                heroPreview.addEventListener("load", () => {
-                    if (token !== previewToken) return;
-                    heroPreview.classList.add("ready");
-                }, { once: true });
-
-                const stopTimer = setTimeout(() => {
-                    if (token !== previewToken) return;
-
-                    heroPreview.classList.remove("ready");
-                    heroPreview.src = "about:blank";
-
-                    if (heroImage) heroImage.classList.remove("hide");
-                }, 10000);
-
-                heroPreviewTimers.push(stopTimer);
-            }, 2000);
-
-            heroPreviewTimers.push(startTimer);
-        }
 
         episodeList.innerHTML = "";
 
@@ -1120,8 +1087,12 @@
         return card;
     }
 
-    function openPlayer(episodes, startIndex) {
-        stopHeroPreview();
+    function openPlayer(episodes, startIndex, updateRoute = true) {
+        hideTooltip();
+
+        const selected = episodes[startIndex];
+        if (updateRoute && selected) routeToPlayer(selected);
+
         feed.innerHTML = "";
 
         episodes
@@ -1136,12 +1107,22 @@
         const action = event.target.closest("[data-action]")?.dataset.action;
 
         if (action === "home") {
-            stopHeroPreview();
+            hideTooltip();
+            routeToHome();
             showScreen("home");
         }
 
         if (action === "close-player") {
+            const serie = currentSerie;
+
             feed.innerHTML = "";
+
+            if (serie && serie.episodes[0]) {
+                history.pushState({}, "", `#/v/${encodeURIComponent(serie.episodes[0].id)}`);
+            } else {
+                routeToHome();
+            }
+
             showScreen("serie");
         }
     });
@@ -1158,6 +1139,8 @@
         }
     });
 
+    window.addEventListener("popstate", handleRoute);
+
     searchInput.addEventListener("input", renderCatalog);
 
     async function loadCatalog() {
@@ -1168,6 +1151,7 @@
             catalog = buildCatalog(data.videos);
 
             renderCatalog();
+            handleRoute();
 
             if (Array.isArray(data.warnings) && data.warnings.length) {
                 showError(data.warnings[0]);
