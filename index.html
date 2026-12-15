@@ -87,6 +87,55 @@
             border-color: #ff2d55;
         }
 
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .filter-select {
+            flex: 1 1 180px;
+            padding: 11px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: #161616;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .filter-select:focus {
+            border-color: #ff2d55;
+        }
+
+        .lang-toggle {
+            display: flex;
+            flex: 0 0 auto;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            overflow: hidden;
+        }
+
+        .lang-toggle button {
+            padding: 11px 14px;
+            border: 0;
+            background: #161616;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .lang-toggle button + button {
+            border-left: 1px solid rgba(255, 255, 255, 0.16);
+        }
+
+        .lang-toggle button.active {
+            background: #ff2d55;
+            color: #fff;
+        }
+
         .content {
             padding: 16px 16px 48px;
         }
@@ -127,7 +176,9 @@
 
         .series-card {
             position: relative;
-            overflow: visible;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
             border: 1px solid rgba(255, 255, 255, 0.08);
             background: #121212;
             cursor: pointer;
@@ -141,6 +192,7 @@
 
         .series-cover {
             position: relative;
+            flex: 0 0 auto;
             aspect-ratio: 2 / 3;
             overflow: hidden;
             background: #1c1c1c;
@@ -164,11 +216,12 @@
         }
 
         .series-name {
-            padding: 10px 12px 12px;
+            padding: 10px 12px;
             font-size: 13px;
             font-weight: 700;
             line-height: 1.3;
-            min-height: calc(2 * 1.3em + 22px);
+            height: calc(2 * 1.3em + 22px);
+            max-height: calc(2 * 1.3em + 22px);
             display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
@@ -287,6 +340,12 @@
             font-size: 22px;
             font-weight: 800;
             line-height: 1.2;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            word-break: break-word;
         }
 
         .serie-meta {
@@ -486,6 +545,18 @@
                 placeholder="Buscar serie…"
                 autocomplete="off"
         />
+
+        <div class="filters">
+            <select id="genre-filter" class="filter-select" aria-label="Género">
+                <option value="all">Todos los géneros</option>
+            </select>
+
+            <div id="lang-toggle" class="lang-toggle">
+                <button type="button" data-lang="all" class="active">Todo</button>
+                <button type="button" data-lang="es">Español</button>
+                <button type="button" data-lang="en">English</button>
+            </div>
+        </div>
     </div>
 
     <div class="content">
@@ -541,6 +612,62 @@
     const PLAYER_ID = "x8lr5";
     const MAX_PAGES_PER_CHANNEL = 30;
     const REQUEST_TIMEOUT = 20000;
+
+    const GENRES = [
+        {
+            key: "amor",
+            label: "Amor / Romance",
+            regex: /\b(amor|espos[ao]|boda|matrimonio|novi[ao]|corazon|beso|amante|marido|mujer|pareja|compromiso|crush|casada|casado|prometid|enamor|love|wife|husband|bride|wedding|marry|married|romance|kiss|fiance|fiancee|girlfriend|boyfriend)/
+        },
+        {
+            key: "mafia",
+            label: "Mafia / Cartel",
+            regex: /\b(mafi|cartel|capo|clan|padrino|hacienda|sicario|gang|mob)|\bdon\b/
+        },
+        {
+            key: "venganza",
+            label: "Venganza",
+            regex: /\b(vengan|revancha|ajuste|revenge|vengeance|avenge)/
+        },
+        {
+            key: "engano",
+            label: "Engaño / Fingimiento",
+            regex: /\b(fing|engan|mentira|ocult|trampa|secreto|farsa|impostor|secret|lie|lying|fake|hidden|cheat|deceiv|betray)/
+        },
+        {
+            key: "realeza",
+            label: "Realeza / Dragón",
+            regex: /\b(rey|reina|dragon|princesa|principe|trono|imperio|soberana|coronad|corona|king|queen|princess|prince|throne|empire|lord|sultan|elven|elf)/
+        },
+        {
+            key: "poder",
+            label: "Millonario / Poder",
+            regex: /\b(millonari|hereder|jefe|ceo|imperio|fortuna|rico|rica|riqueza|dueno|patron|poderos|billionaire|millionaire|empire|rich|heir|boss|lord)/
+        },
+        {
+            key: "familia",
+            label: "Familia",
+            regex: /\b(familia|hija|hijo|madre|padre|hermano|hermana|abuelo|abuela|bebe|embarazada|mama|papa|family|daughter|son|mother|father|brother|sister|stepmom|stepbrother|daddy|step)/
+        },
+        {
+            key: "fantasia",
+            label: "Sobrenatural / Fantasía",
+            regex: /\b(alfa|lobo|loba|vampiro|demonio|magia|dragon|diosa|bestia|animales|poderes|hechicera|bruja|sirena|fantasma|zorro|alpha|wolf|vampire|demon|magic|god|goddess|beast|elf|elven|mate|supernatural)/
+        },
+        {
+            key: "regreso",
+            label: "Regreso / Renacer",
+            regex: /\b(volvio|volvi|volver|regreso|regresa|renacer|renacio|desperto|desperte|despertar|coma|return|reborn|revived|woke)/
+        }
+    ];
+
+    const LANGUAGE_NOISE_WORDS = new Set([
+        "serie", "series", "completa", "completo", "short", "drama", "espanol",
+        "español", "doblado", "doblada", "doblaje", "latino", "lat", "sub",
+        "subtitulado", "subtitulada", "subtitulos", "subtítulos", "full", "eps",
+        "ep", "cap", "caps", "sd", "hd", "temporada", "capitulo", "capitulos",
+        "capítulo", "capítulos", "episodio", "episodios", "castellano"
+    ]);
 
     const SPANISH_WORDS = new Set([
         "de", "la", "que", "el", "en", "los", "se", "del", "las", "un", "por",
@@ -619,6 +746,9 @@
     const loader = document.getElementById("loader");
     const errorBox = document.getElementById("error");
 
+    const genreFilter = document.getElementById("genre-filter");
+    const langToggle = document.getElementById("lang-toggle");
+
     const globalTooltip = document.getElementById("global-tooltip");
     const tooltipTitle = document.getElementById("tooltip-title");
     const tooltipMeta = document.getElementById("tooltip-meta");
@@ -631,6 +761,9 @@
     let catalog = [];
     let currentSerie = null;
     let tooltipHideTimer = null;
+    let languageDetectorPromise = null;
+    let currentLang = "all";
+    let currentGenre = "all";
 
     function extractUsername(channelUrl) {
         const match = String(channelUrl || "").match(/\/user\/([^/?#]+)/i);
@@ -723,17 +856,48 @@
             .replace(/[^a-z0-9]/g, "");
     }
 
-    function detectLanguage(text) {
-        const raw = String(text || "").toLowerCase();
+    function detectGenres(name) {
+        const text = String(name || "")
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/[^a-z\s]/g, " ");
 
-        if (/[ñáéíóúü¿¡]/.test(raw)) {
-            return "es";
+        const matched = [];
+
+        for (const genre of GENRES) {
+            if (genre.regex.test(text)) {
+                matched.push(genre.key);
+            }
         }
 
-        const words = raw
-            .replace(/[^a-z\s]/g, " ")
+        return matched;
+    }
+
+    function stripLanguageNoise(text) {
+        return String(text || "")
+            .replace(/\[[^\]]*\]/g, " ")
+            .replace(/\([^)]*\)/g, " ")
+            .replace(/\b(?:19|20)\d{2}\b/g, " ")
+            .replace(/\d+/g, " ")
+            .replace(/[✪★☆•·|_\-]+/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+    }
+
+    function detectLanguage(text) {
+        const cleaned = stripLanguageNoise(text).toLowerCase();
+
+        const words = cleaned
+            .replace(/[^a-záéíóúüñ\s]/g, " ")
             .split(/\s+/)
-            .filter(Boolean);
+            .filter(word => word && !LANGUAGE_NOISE_WORDS.has(word));
+
+        if (!words.length) return "es";
+
+        if (words.some(word => /[ñáéíóúü]/.test(word))) {
+            return "es";
+        }
 
         let es = 0;
         let en = 0;
@@ -744,11 +908,60 @@
         }
 
         if (es === 0 && en === 0) {
-            if (/['’]|n't\b/.test(raw)) return "en";
+            if (/['’]|n't\b/.test(cleaned)) return "en";
             return "es";
         }
 
         return es >= en ? "es" : "en";
+    }
+
+    async function getLanguageDetector() {
+        if (!("LanguageDetector" in self)) return null;
+
+        if (!languageDetectorPromise) {
+            languageDetectorPromise = (async () => {
+                try {
+                    const availability = await LanguageDetector.availability();
+
+                    if (availability === "unavailable") return null;
+
+                    return await LanguageDetector.create();
+                } catch {
+                    return null;
+                }
+            })();
+        }
+
+        return languageDetectorPromise;
+    }
+
+    async function detectLanguageAsync(text) {
+        const prepared = stripLanguageNoise(text);
+
+        if (!prepared) return "es";
+
+        const detector = await getLanguageDetector();
+
+        if (detector) {
+            try {
+                const results = await detector.detect(prepared);
+
+                if (Array.isArray(results) && results.length) {
+                    const best = results
+                        .slice()
+                        .sort((a, b) => b.confidence - a.confidence)[0];
+
+                    const lang = String(best.detectedLanguage || "").toLowerCase();
+
+                    if (lang.startsWith("es")) return "es";
+                    if (lang.startsWith("en")) return "en";
+                }
+            } catch {
+                // cae al respaldo por palabras clave
+            }
+        }
+
+        return detectLanguage(text);
     }
 
     async function fetchJsonDirect(url) {
@@ -842,7 +1055,7 @@
         };
     }
 
-    function buildCatalog(videos) {
+    async function buildCatalog(videos) {
         const seriesMap = new Map();
 
         for (const video of videos) {
@@ -891,7 +1104,7 @@
                 0
             );
 
-            serie.language = detectLanguage(serie.name);
+            serie.genres = detectGenres(serie.name);
 
             return serie;
         });
@@ -903,6 +1116,12 @@
 
             return a.name.localeCompare(b.name, "es");
         });
+
+        await Promise.all(
+            series.map(async serie => {
+                serie.language = await detectLanguageAsync(serie.name);
+            })
+        );
 
         return series;
     }
@@ -1138,11 +1357,24 @@
 
     function renderCatalog() {
         const query = searchInput.value.trim().toLowerCase();
-        const filtered = catalog.filter(serie =>
+
+        let filtered = catalog.filter(serie =>
             serie.name.toLowerCase().includes(query)
         );
 
-        homeTitle.textContent = query
+        if (currentGenre !== "all") {
+            filtered = filtered.filter(serie =>
+                Array.isArray(serie.genres) && serie.genres.includes(currentGenre)
+            );
+        }
+
+        if (currentLang !== "all") {
+            filtered = filtered.filter(serie => serie.language === currentLang);
+        }
+
+        const hasFilter = Boolean(query) || currentLang !== "all" || currentGenre !== "all";
+
+        homeTitle.textContent = hasFilter
             ? `${filtered.length} resultado${filtered.length === 1 ? "" : "s"}`
             : `Todas las series (${catalog.length})`;
 
@@ -1151,18 +1383,23 @@
         if (!filtered.length) {
             seriesGrid.innerHTML = `
           <p style="opacity:.7; grid-column:1/-1">
-            No se encontraron series con ese nombre.
+            No se encontraron series con esos filtros.
           </p>
         `;
 
             return;
         }
 
-        const spanish = filtered.filter(serie => serie.language === "es");
-        const english = filtered.filter(serie => serie.language === "en");
+        if (currentLang === "all") {
+            const spanish = filtered.filter(serie => serie.language === "es");
+            const english = filtered.filter(serie => serie.language === "en");
 
-        appendCategory(`Español (${spanish.length})`, spanish);
-        appendCategory(`English (${english.length})`, english);
+            appendCategory(`Español (${spanish.length})`, spanish);
+            appendCategory(`English (${english.length})`, english);
+        } else {
+            const label = currentLang === "es" ? "Español" : "English";
+            appendCategory(`${label} (${filtered.length})`, filtered);
+        }
     }
 
     function openSerie(serieId, updateRoute = true) {
@@ -1318,6 +1555,24 @@
         }
     });
 
+    genreFilter.addEventListener("change", () => {
+        currentGenre = genreFilter.value;
+        renderCatalog();
+    });
+
+    langToggle.addEventListener("click", event => {
+        const button = event.target.closest("[data-lang]");
+        if (!button) return;
+
+        currentLang = button.dataset.lang;
+
+        langToggle.querySelectorAll("[data-lang]").forEach(item => {
+            item.classList.toggle("active", item === button);
+        });
+
+        renderCatalog();
+    });
+
     scrollTopBtn.addEventListener("click", () => {
         window.scrollTo({ top: 0, behavior: "smooth" });
     });
@@ -1345,12 +1600,21 @@
 
     searchInput.addEventListener("input", renderCatalog);
 
+    function buildGenreOptions() {
+        GENRES.forEach(genre => {
+            const option = document.createElement("option");
+            option.value = genre.key;
+            option.textContent = genre.label;
+            genreFilter.appendChild(option);
+        });
+    }
+
     async function loadCatalog() {
         loader.style.display = "block";
 
         try {
             const data = await fetchAllVideos();
-            catalog = buildCatalog(data.videos);
+            catalog = await buildCatalog(data.videos);
 
             renderCatalog();
             handleRoute();
@@ -1366,6 +1630,7 @@
         }
     }
 
+    buildGenreOptions();
     loadCatalog();
 </script>
 </body>
