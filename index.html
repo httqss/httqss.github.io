@@ -191,6 +191,47 @@
             opacity: 0.7;
         }
 
+        .tooltip-date {
+            margin-top: 4px;
+            font-size: 11px;
+            opacity: 0.85;
+            color: #ff2d55;
+        }
+
+        .scroll-controls {
+            position: fixed;
+            right: 14px;
+            bottom: 22px;
+            z-index: 50;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .scroll-controls.visible {
+            display: flex;
+        }
+
+        .scroll-controls button {
+            width: 44px;
+            height: 44px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(15, 15, 15, 0.85);
+            backdrop-filter: blur(8px);
+            color: #fff;
+            font-size: 20px;
+            line-height: 1;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .scroll-controls button:hover {
+            background: #ff2d55;
+            border-color: #ff2d55;
+        }
+
         .serie-hero {
             position: relative;
             height: 56vh;
@@ -463,6 +504,12 @@
 <div id="global-tooltip" class="global-tooltip">
     <div id="tooltip-title" class="tooltip-title"></div>
     <div id="tooltip-meta" class="tooltip-meta"></div>
+    <div id="tooltip-date" class="tooltip-date"></div>
+</div>
+
+<div class="scroll-controls" id="scroll-controls">
+    <button type="button" id="scroll-top" aria-label="Ir arriba">↑</button>
+    <button type="button" id="scroll-bottom" aria-label="Ir abajo">↓</button>
 </div>
 
 <script>
@@ -509,6 +556,11 @@
     const globalTooltip = document.getElementById("global-tooltip");
     const tooltipTitle = document.getElementById("tooltip-title");
     const tooltipMeta = document.getElementById("tooltip-meta");
+    const tooltipDate = document.getElementById("tooltip-date");
+
+    const scrollControls = document.getElementById("scroll-controls");
+    const scrollTopBtn = document.getElementById("scroll-top");
+    const scrollBottomBtn = document.getElementById("scroll-bottom");
 
     let catalog = [];
     let currentSerie = null;
@@ -722,6 +774,7 @@
                 episode,
                 duration: video.duration || 0,
                 views: video.views_total || 0,
+                created: video.created_time || 0,
                 thumbnail: video.thumbnail_480_url || "",
                 url: video.url || `https://www.dailymotion.com/video/${video.id}`
             });
@@ -739,17 +792,42 @@
             serie.episodes = [...numbered, ...unnumbered];
             serie.episodeCount = serie.episodes.length;
 
+            serie.latestCreated = serie.episodes.reduce(
+                (max, item) => Math.max(max, item.created || 0),
+                0
+            );
+
             return serie;
         });
 
-        series.sort((a, b) => a.name.localeCompare(b.name, "es"));
+        series.sort((a, b) => {
+            if (b.latestCreated !== a.latestCreated) {
+                return b.latestCreated - a.latestCreated;
+            }
+
+            return a.name.localeCompare(b.name, "es");
+        });
 
         return series;
+    }
+
+    function formatDate(timestamp) {
+        if (!timestamp) return "fecha desconocida";
+
+        const date = new Date(timestamp * 1000);
+
+        return date.toLocaleDateString("es", {
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+        });
     }
 
     function showScreen(name) {
         Object.values(screens).forEach(screen => screen.classList.remove("active"));
         screens[name].classList.add("active");
+
+        scrollControls.classList.toggle("visible", name === "home");
     }
 
     function showError(message) {
@@ -850,6 +928,8 @@
         tooltipMeta.textContent = isMultiple
             ? `${serie.episodes.length} videos`
             : `${formatDuration(serie.episodes[0]?.duration || 0)} de duración`;
+
+        tooltipDate.textContent = `Agregada: ${formatDate(serie.latestCreated)}`;
 
         globalTooltip.classList.add("visible");
 
@@ -1125,6 +1205,17 @@
 
             showScreen("serie");
         }
+    });
+
+    scrollTopBtn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    scrollBottomBtn.addEventListener("click", () => {
+        window.scrollTo({
+            top: document.documentElement.scrollHeight,
+            behavior: "smooth"
+        });
     });
 
     document.addEventListener("contextmenu", event => {
