@@ -1652,11 +1652,7 @@
         }
 
         if (currentLang === "all") {
-            const spanish = filtered.filter(serie => serie.language === "es");
-            const english = filtered.filter(serie => serie.language === "en");
-
-            appendCategory(`${t.spanish} (${spanish.length})`, spanish);
-            appendCategory(`${t.english} (${english.length})`, english);
+            filtered.forEach(serie => seriesGrid.appendChild(createSeriesCard(serie)));
         } else {
             const label = currentLang === "es" ? t.spanish : t.english;
             appendCategory(`${label} (${filtered.length})`, filtered);
