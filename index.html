@@ -205,6 +205,31 @@
             display: block;
         }
 
+        .language-tag {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            z-index: 2;
+            padding: 5px 10px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+            color: #fff;
+            background: #ff2d55;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+            transform: skewX(-8deg);
+        }
+
+        .language-tag span {
+            display: inline-block;
+            transform: skewX(8deg);
+        }
+
+        .language-tag.en {
+            background: #2d7dff;
+        }
+
         .episode-count {
             position: absolute;
             right: 8px;
@@ -956,9 +981,7 @@
                     if (lang.startsWith("es")) return "es";
                     if (lang.startsWith("en")) return "en";
                 }
-            } catch {
-                // cae al respaldo por palabras clave
-            }
+            } catch {}
         }
 
         return detectLanguage(text);
@@ -1282,8 +1305,11 @@
             ? `${serie.episodes.length} videos`
             : formatDuration(serie.episodes[0]?.duration || 0);
 
+        const isEnglish = serie.language === "en";
+
         card.innerHTML = `
         <div class="series-cover">
+          <span class="language-tag ${isEnglish ? "en" : "es"}"><span>${isEnglish ? "ENGLISH" : "ESPAÑOL"}</span></span>
           ${serie.thumbnail ? `<img src="${serie.thumbnail}" alt="" loading="lazy" draggable="false">` : ""}
           <span class="episode-count">${badge}</span>
         </div>
