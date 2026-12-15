@@ -105,6 +105,20 @@
             gap: 14px;
         }
 
+        .category-title {
+            grid-column: 1 / -1;
+            margin: 12px 0 0;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            color: #ff2d55;
+            text-transform: uppercase;
+        }
+
+        .category-title:first-child {
+            margin-top: 0;
+        }
+
         .episode-list {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -154,10 +168,13 @@
             font-size: 13px;
             font-weight: 700;
             line-height: 1.3;
+            min-height: calc(2 * 1.3em + 22px);
             display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
             overflow: hidden;
+            text-overflow: ellipsis;
+            word-break: break-word;
         }
 
         .global-tooltip {
@@ -525,6 +542,55 @@
     const MAX_PAGES_PER_CHANNEL = 30;
     const REQUEST_TIMEOUT = 20000;
 
+    const SPANISH_WORDS = new Set([
+        "de", "la", "que", "el", "en", "los", "se", "del", "las", "un", "por",
+        "con", "una", "su", "para", "es", "al", "lo", "como", "más", "pero",
+        "sus", "le", "ya", "este", "sí", "porque", "esta", "entre", "cuando",
+        "muy", "sin", "sobre", "también", "hasta", "hay", "donde", "quien",
+        "desde", "todo", "nos", "durante", "todos", "uno", "les", "ni",
+        "contra", "otros", "ese", "eso", "ante", "ellos", "esto", "antes",
+        "algunos", "qué", "unos", "otro", "otras", "otra", "él", "tanto",
+        "esa", "estos", "mucho", "quienes", "nada", "muchos", "cual", "poco",
+        "ella", "estar", "estas", "algunas", "algo", "nosotros", "mi", "mis",
+        "tu", "tus", "te", "ti", "mío", "tuyo", "suyo", "nuestro", "ser",
+        "fue", "son", "era", "han", "había", "tiene", "tienen", "hace",
+        "hacer", "ver", "dio", "dar", "dijo", "decir", "puede", "pueden",
+        "quiero", "quiere", "tengo", "amor", "esposa", "esposo", "jefe",
+        "rey", "reina", "dragón", "princesa", "príncipe", "millonario",
+        "secreto", "venganza", "boda", "matrimonio", "alfa", "heredero",
+        "heredera", "mafia", "mafioso", "noche", "día", "vida", "muerte",
+        "corazón", "familia", "hija", "hijo", "madre", "padre", "hermano",
+        "hermana", "novia", "novio", "contrato", "imperio", "poder", "sangre",
+        "fuego", "luna", "sol", "mundo", "ciudad", "casa", "nueva", "nuevo",
+        "viejo", "vieja", "pequeño", "pequeña", "gran", "grande", "último",
+        "primera", "primer", "segunda", "tercera", "vez", "veces", "año",
+        "años", "hora", "horas", "días", "nunca", "siempre", "ahora", "aquí",
+        "allí", "así", "bien", "mal", "solo", "sola", "juntos", "juntas"
+    ]);
+
+    const ENGLISH_WORDS = new Set([
+        "the", "be", "to", "of", "and", "in", "that", "have", "it", "for",
+        "not", "on", "with", "he", "as", "you", "do", "at", "this", "but",
+        "his", "by", "from", "they", "we", "say", "her", "she", "or", "will",
+        "my", "one", "all", "would", "there", "their", "what", "so", "up",
+        "out", "if", "about", "who", "get", "which", "go", "when", "make",
+        "can", "like", "time", "just", "him", "know", "take", "people",
+        "into", "your", "good", "some", "could", "them", "see", "other",
+        "than", "then", "now", "look", "only", "come", "its", "over",
+        "think", "also", "back", "after", "use", "two", "how", "our", "work",
+        "first", "well", "way", "even", "new", "want", "because", "any",
+        "these", "give", "day", "most", "us", "is", "are", "was", "were",
+        "been", "has", "had", "did", "does", "love", "wife", "husband",
+        "boss", "king", "queen", "dragon", "princess", "prince", "billionaire",
+        "secret", "revenge", "marriage", "alpha", "night", "day", "life",
+        "death", "heart", "family", "daughter", "son", "mother", "father",
+        "brother", "sister", "bride", "groom", "contract", "empire", "power",
+        "blood", "fire", "moon", "sun", "world", "city", "house", "new",
+        "old", "little", "big", "great", "last", "first", "second", "third",
+        "time", "times", "year", "years", "hour", "hours", "days", "never",
+        "always", "now", "here", "there", "well", "bad", "alone", "together"
+    ]);
+
     const videoFields = [
         "id",
         "title",
@@ -655,6 +721,34 @@
             .normalize("NFD")
             .replace(/[\u0300-\u036f]/g, "")
             .replace(/[^a-z0-9]/g, "");
+    }
+
+    function detectLanguage(text) {
+        const raw = String(text || "").toLowerCase();
+
+        if (/[ñáéíóúü¿¡]/.test(raw)) {
+            return "es";
+        }
+
+        const words = raw
+            .replace(/[^a-z\s]/g, " ")
+            .split(/\s+/)
+            .filter(Boolean);
+
+        let es = 0;
+        let en = 0;
+
+        for (const word of words) {
+            if (SPANISH_WORDS.has(word)) es += 1;
+            if (ENGLISH_WORDS.has(word)) en += 1;
+        }
+
+        if (es === 0 && en === 0) {
+            if (/['’]|n't\b/.test(raw)) return "en";
+            return "es";
+        }
+
+        return es >= en ? "es" : "en";
     }
 
     async function fetchJsonDirect(url) {
@@ -796,6 +890,8 @@
                 (max, item) => Math.max(max, item.created || 0),
                 0
             );
+
+            serie.language = detectLanguage(serie.name);
 
             return serie;
         });
@@ -1029,6 +1125,17 @@
         return card;
     }
 
+    function appendCategory(title, list) {
+        if (!list.length) return;
+
+        const header = document.createElement("h3");
+        header.className = "category-title";
+        header.textContent = title;
+        seriesGrid.appendChild(header);
+
+        list.forEach(serie => seriesGrid.appendChild(createSeriesCard(serie)));
+    }
+
     function renderCatalog() {
         const query = searchInput.value.trim().toLowerCase();
         const filtered = catalog.filter(serie =>
@@ -1051,7 +1158,11 @@
             return;
         }
 
-        filtered.forEach(serie => seriesGrid.appendChild(createSeriesCard(serie)));
+        const spanish = filtered.filter(serie => serie.language === "es");
+        const english = filtered.filter(serie => serie.language === "en");
+
+        appendCategory(`Español (${spanish.length})`, spanish);
+        appendCategory(`English (${english.length})`, english);
     }
 
     function openSerie(serieId, updateRoute = true) {
