@@ -639,52 +639,287 @@
     const REQUEST_TIMEOUT = 20000;
 
     const GENRES = [
-        {
-            key: "amor",
-            label: "Amor / Romance",
-            regex: /\b(amor|espos[ao]|boda|matrimonio|novi[ao]|corazon|beso|amante|marido|mujer|pareja|compromiso|crush|casada|casado|prometid|enamor|love|wife|husband|bride|wedding|marry|married|romance|kiss|fiance|fiancee|girlfriend|boyfriend)/
-        },
-        {
-            key: "mafia",
-            label: "Mafia / Cartel",
-            regex: /\b(mafi|cartel|capo|clan|padrino|hacienda|sicario|gang|mob)|\bdon\b/
-        },
-        {
-            key: "venganza",
-            label: "Venganza",
-            regex: /\b(vengan|revancha|ajuste|revenge|vengeance|avenge)/
-        },
-        {
-            key: "engano",
-            label: "Engaño / Fingimiento",
-            regex: /\b(fing|engan|mentira|ocult|trampa|secreto|farsa|impostor|secret|lie|lying|fake|hidden|cheat|deceiv|betray)/
-        },
-        {
-            key: "realeza",
-            label: "Realeza / Dragón",
-            regex: /\b(rey|reina|dragon|princesa|principe|trono|imperio|soberana|coronad|corona|king|queen|princess|prince|throne|empire|lord|sultan|elven|elf)/
-        },
-        {
-            key: "poder",
-            label: "Millonario / Poder",
-            regex: /\b(millonari|hereder|jefe|ceo|imperio|fortuna|rico|rica|riqueza|dueno|patron|poderos|billionaire|millionaire|empire|rich|heir|boss|lord)/
-        },
-        {
-            key: "familia",
-            label: "Familia",
-            regex: /\b(familia|hija|hijo|madre|padre|hermano|hermana|abuelo|abuela|bebe|embarazada|mama|papa|family|daughter|son|mother|father|brother|sister|stepmom|stepbrother|daddy|step)/
-        },
-        {
-            key: "fantasia",
-            label: "Sobrenatural / Fantasía",
-            regex: /\b(alfa|lobo|loba|vampiro|demonio|magia|dragon|diosa|bestia|animales|poderes|hechicera|bruja|sirena|fantasma|zorro|alpha|wolf|vampire|demon|magic|god|goddess|beast|elf|elven|mate|supernatural)/
-        },
-        {
-            key: "regreso",
-            label: "Regreso / Renacer",
-            regex: /\b(volvio|volvi|volver|regreso|regresa|renacer|renacio|desperto|desperte|despertar|coma|return|reborn|revived|woke)/
-        }
+        { key: "amor", regex: /\b(amor|espos[ao]|boda|matrimonio|novi[ao]|corazon|beso|amante|marido|mujer|pareja|compromiso|crush|casada|casado|prometid|enamor|love|wife|husband|bride|wedding|marry|married|romance|kiss|fiance|fiancee|girlfriend|boyfriend)/ },
+        { key: "mafia", regex: /\b(mafi|cartel|capo|clan|padrino|hacienda|sicario|gang|mob)|\bdon\b/ },
+        { key: "venganza", regex: /\b(vengan|revancha|ajuste|revenge|vengeance|avenge)/ },
+        { key: "engano", regex: /\b(fing|engan|mentira|ocult|trampa|secreto|farsa|impostor|secret|lie|lying|fake|hidden|cheat|deceiv|betray)/ },
+        { key: "realeza", regex: /\b(rey|reina|dragon|princesa|principe|trono|imperio|soberana|coronad|corona|king|queen|princess|prince|throne|empire|lord|sultan|elven|elf)/ },
+        { key: "poder", regex: /\b(millonari|hereder|jefe|ceo|imperio|fortuna|rico|rica|riqueza|dueno|patron|poderos|billionaire|millionaire|empire|rich|heir|boss|lord)/ },
+        { key: "familia", regex: /\b(familia|hija|hijo|madre|padre|hermano|hermana|abuelo|abuela|bebe|embarazada|mama|papa|family|daughter|son|mother|father|brother|sister|stepmom|stepbrother|daddy|step)/ },
+        { key: "fantasia", regex: /\b(alfa|lobo|loba|vampiro|demonio|magia|dragon|diosa|bestia|animales|poderes|hechicera|bruja|sirena|fantasma|zorro|alpha|wolf|vampire|demon|magic|god|goddess|beast|elf|elven|mate|supernatural)/ },
+        { key: "regreso", regex: /\b(volvio|volvi|volver|regreso|regresa|renacer|renacio|desperto|desperte|despertar|coma|return|reborn|revived|woke)/ }
     ];
+
+    const I18N = {
+        es: {
+            search: "Buscar serie…",
+            allGenres: "Todos los géneros",
+            all: "Todo",
+            allSeries: "Todas las series",
+            results: n => `${n} resultado${n === 1 ? "" : "s"}`,
+            noResults: "No se encontraron series con esos filtros.",
+            spanish: "Español",
+            english: "English",
+            videos: n => `${n} videos`,
+            duration: "de duración",
+            added: "Agregada",
+            dateUnknown: "fecha desconocida",
+            views0: "0 vistas",
+            viewsM: n => `${n}M vistas`,
+            viewsK: n => `${n}K vistas`,
+            views: n => `${n} vistas`,
+            videosAvailable: n => `${n} videos disponibles`,
+            watchFromEp1: "Ver desde el episodio 1",
+            watchNow: "Ver ahora",
+            episodes: "Episodios",
+            episode: n => `Episodio ${n}`,
+            video: "Video",
+            loading: "Cargando catálogo…",
+            genres: {
+                amor: "Amor / Romance",
+                mafia: "Mafia / Cartel",
+                venganza: "Venganza",
+                engano: "Engaño / Fingimiento",
+                realeza: "Realeza / Dragón",
+                poder: "Millonario / Poder",
+                familia: "Familia",
+                fantasia: "Sobrenatural / Fantasía",
+                regreso: "Regreso / Renacer"
+            }
+        },
+        en: {
+            search: "Search series…",
+            allGenres: "All genres",
+            all: "All",
+            allSeries: "All series",
+            results: n => `${n} result${n === 1 ? "" : "s"}`,
+            noResults: "No series found with those filters.",
+            spanish: "Spanish",
+            english: "English",
+            videos: n => `${n} videos`,
+            duration: "long",
+            added: "Added",
+            dateUnknown: "unknown date",
+            views0: "0 views",
+            viewsM: n => `${n}M views`,
+            viewsK: n => `${n}K views`,
+            views: n => `${n} views`,
+            videosAvailable: n => `${n} videos available`,
+            watchFromEp1: "Watch from episode 1",
+            watchNow: "Watch now",
+            episodes: "Episodes",
+            episode: n => `Episode ${n}`,
+            video: "Video",
+            loading: "Loading catalog…",
+            genres: {
+                amor: "Romance",
+                mafia: "Mafia / Cartel",
+                venganza: "Revenge",
+                engano: "Deception / Faking",
+                realeza: "Royalty / Dragon",
+                poder: "Billionaire / Power",
+                familia: "Family",
+                fantasia: "Supernatural / Fantasy",
+                regreso: "Return / Rebirth"
+            }
+        },
+        ja: {
+            search: "シリーズを検索…",
+            allGenres: "すべてのジャンル",
+            all: "すべて",
+            allSeries: "すべてのシリーズ",
+            results: n => `${n} 件の結果`,
+            noResults: "条件に一致するシリーズが見つかりません。",
+            spanish: "スペイン語",
+            english: "英語",
+            videos: n => `${n} 本の動画`,
+            duration: "の長さ",
+            added: "追加日",
+            dateUnknown: "日付不明",
+            views0: "0 回視聴",
+            viewsM: n => `${n}M 回視聴`,
+            viewsK: n => `${n}K 回視聴`,
+            views: n => `${n} 回視聴`,
+            videosAvailable: n => `${n} 本の動画が視聴可能`,
+            watchFromEp1: "第1話から見る",
+            watchNow: "今すぐ見る",
+            episodes: "エピソード",
+            episode: n => `第${n}話`,
+            video: "動画",
+            loading: "カタログを読み込み中…",
+            genres: {
+                amor: "恋愛・ロマンス",
+                mafia: "マフィア・カルテル",
+                venganza: "復讐",
+                engano: "欺瞞・偽装",
+                realeza: "王族・ドラゴン",
+                poder: "大富豪・権力",
+                familia: "家族",
+                fantasia: "超自然・ファンタジー",
+                regreso: "回帰・転生"
+            }
+        },
+        pt: {
+            search: "Buscar série…",
+            allGenres: "Todos os gêneros",
+            all: "Tudo",
+            allSeries: "Todas as séries",
+            results: n => `${n} resultado${n === 1 ? "" : "s"}`,
+            noResults: "Nenhuma série encontrada com esses filtros.",
+            spanish: "Espanhol",
+            english: "Inglês",
+            videos: n => `${n} vídeos`,
+            duration: "de duração",
+            added: "Adicionada",
+            dateUnknown: "data desconhecida",
+            views0: "0 visualizações",
+            viewsM: n => `${n}M visualizações`,
+            viewsK: n => `${n}K visualizações`,
+            views: n => `${n} visualizações`,
+            videosAvailable: n => `${n} vídeos disponíveis`,
+            watchFromEp1: "Ver desde o episódio 1",
+            watchNow: "Ver agora",
+            episodes: "Episódios",
+            episode: n => `Episódio ${n}`,
+            video: "Vídeo",
+            loading: "Carregando catálogo…",
+            genres: {
+                amor: "Amor / Romance",
+                mafia: "Máfia / Cartel",
+                venganza: "Vingança",
+                engano: "Engano / Fingimento",
+                realeza: "Realeza / Dragão",
+                poder: "Milionário / Poder",
+                familia: "Família",
+                fantasia: "Sobrenatural / Fantasia",
+                regreso: "Regresso / Renascimento"
+            }
+        },
+        fr: {
+            search: "Rechercher une série…",
+            allGenres: "Tous les genres",
+            all: "Tout",
+            allSeries: "Toutes les séries",
+            results: n => `${n} résultat${n === 1 ? "" : "s"}`,
+            noResults: "Aucune série trouvée avec ces filtres.",
+            spanish: "Espagnol",
+            english: "Anglais",
+            videos: n => `${n} vidéos`,
+            duration: "de durée",
+            added: "Ajoutée",
+            dateUnknown: "date inconnue",
+            views0: "0 vues",
+            viewsM: n => `${n}M vues`,
+            viewsK: n => `${n}K vues`,
+            views: n => `${n} vues`,
+            videosAvailable: n => `${n} vidéos disponibles`,
+            watchFromEp1: "Regarder depuis l'épisode 1",
+            watchNow: "Regarder maintenant",
+            episodes: "Épisodes",
+            episode: n => `Épisode ${n}`,
+            video: "Vidéo",
+            loading: "Chargement du catalogue…",
+            genres: {
+                amor: "Amour / Romance",
+                mafia: "Mafia / Cartel",
+                venganza: "Vengeance",
+                engano: "Tromperie / Simulation",
+                realeza: "Royauté / Dragon",
+                poder: "Milliardaire / Pouvoir",
+                familia: "Famille",
+                fantasia: "Surnaturel / Fantastique",
+                regreso: "Retour / Renaissance"
+            }
+        },
+        de: {
+            search: "Serie suchen…",
+            allGenres: "Alle Genres",
+            all: "Alle",
+            allSeries: "Alle Serien",
+            results: n => `${n} Ergebnis${n === 1 ? "" : "se"}`,
+            noResults: "Keine Serien mit diesen Filtern gefunden.",
+            spanish: "Spanisch",
+            english: "Englisch",
+            videos: n => `${n} Videos`,
+            duration: "Dauer",
+            added: "Hinzugefügt",
+            dateUnknown: "unbekanntes Datum",
+            views0: "0 Aufrufe",
+            viewsM: n => `${n}M Aufrufe`,
+            viewsK: n => `${n}K Aufrufe`,
+            views: n => `${n} Aufrufe`,
+            videosAvailable: n => `${n} Videos verfügbar`,
+            watchFromEp1: "Ab Episode 1 ansehen",
+            watchNow: "Jetzt ansehen",
+            episodes: "Episoden",
+            episode: n => `Episode ${n}`,
+            video: "Video",
+            loading: "Katalog wird geladen…",
+            genres: {
+                amor: "Liebe / Romantik",
+                mafia: "Mafia / Kartell",
+                venganza: "Rache",
+                engano: "Täuschung / Vortäuschung",
+                realeza: "Königtum / Drache",
+                poder: "Milliardär / Macht",
+                familia: "Familie",
+                fantasia: "Übernatürlich / Fantasy",
+                regreso: "Rückkehr / Wiedergeburt"
+            }
+        },
+        it: {
+            search: "Cerca serie…",
+            allGenres: "Tutti i generi",
+            all: "Tutto",
+            allSeries: "Tutte le serie",
+            results: n => `${n} risultat${n === 1 ? "o" : "i"}`,
+            noResults: "Nessuna serie trovata con questi filtri.",
+            spanish: "Spagnolo",
+            english: "Inglese",
+            videos: n => `${n} video`,
+            duration: "di durata",
+            added: "Aggiunta",
+            dateUnknown: "data sconosciuta",
+            views0: "0 visualizzazioni",
+            viewsM: n => `${n}M visualizzazioni`,
+            viewsK: n => `${n}K visualizzazioni`,
+            views: n => `${n} visualizzazioni`,
+            videosAvailable: n => `${n} video disponibili`,
+            watchFromEp1: "Guarda dall'episodio 1",
+            watchNow: "Guarda ora",
+            episodes: "Episodi",
+            episode: n => `Episodio ${n}`,
+            video: "Video",
+            loading: "Caricamento catalogo…",
+            genres: {
+                amor: "Amore / Romance",
+                mafia: "Mafia / Cartello",
+                venganza: "Vendetta",
+                engano: "Inganno / Finzione",
+                realeza: "Regalità / Drago",
+                poder: "Miliardario / Potere",
+                familia: "Famiglia",
+                fantasia: "Soprannaturale / Fantasy",
+                regreso: "Ritorno / Rinascita"
+            }
+        }
+    };
+
+    function detectUILanguage() {
+        const list = Array.isArray(navigator.languages) && navigator.languages.length
+            ? navigator.languages
+            : [navigator.language || "en"];
+
+        for (const code of list) {
+            const base = String(code).toLowerCase().split("-")[0];
+            if (I18N[base]) return base;
+        }
+
+        return "en";
+    }
+
+    const UI_LANG = detectUILanguage();
+    const t = I18N[UI_LANG] || I18N.en;
 
     const LANGUAGE_NOISE_WORDS = new Set([
         "serie", "series", "completa", "completo", "short", "drama", "espanol",
@@ -1150,11 +1385,11 @@
     }
 
     function formatDate(timestamp) {
-        if (!timestamp) return "fecha desconocida";
+        if (!timestamp) return t.dateUnknown;
 
         const date = new Date(timestamp * 1000);
 
-        return date.toLocaleDateString("es", {
+        return date.toLocaleDateString(UI_LANG, {
             day: "numeric",
             month: "short",
             year: "numeric"
@@ -1178,12 +1413,12 @@
     }
 
     function formatViews(value) {
-        if (!value) return "0 vistas";
+        if (!value) return t.views0;
 
-        if (value >= 1000000) return `${(value / 1000000).toFixed(1)}M vistas`;
-        if (value >= 1000) return `${(value / 1000).toFixed(1)}K vistas`;
+        if (value >= 1000000) return t.viewsM((value / 1000000).toFixed(1));
+        if (value >= 1000) return t.viewsK((value / 1000).toFixed(1));
 
-        return `${value} vistas`;
+        return t.views(value);
     }
 
     function formatDuration(seconds) {
@@ -1264,10 +1499,10 @@
 
         tooltipTitle.textContent = serie.name;
         tooltipMeta.textContent = isMultiple
-            ? `${serie.episodes.length} videos`
-            : `${formatDuration(serie.episodes[0]?.duration || 0)} de duración`;
+            ? t.videos(serie.episodes.length)
+            : `${formatDuration(serie.episodes[0]?.duration || 0)} ${t.duration}`;
 
-        tooltipDate.textContent = `Agregada: ${formatDate(serie.latestCreated)}`;
+        tooltipDate.textContent = `${t.added}: ${formatDate(serie.latestCreated)}`;
 
         globalTooltip.classList.add("visible");
 
@@ -1302,14 +1537,14 @@
         const isMultiple = serie.episodes.length > 1;
 
         const badge = isMultiple
-            ? `${serie.episodes.length} videos`
+            ? t.videos(serie.episodes.length)
             : formatDuration(serie.episodes[0]?.duration || 0);
 
         const isEnglish = serie.language === "en";
 
         card.innerHTML = `
         <div class="series-cover">
-          <span class="language-tag ${isEnglish ? "en" : "es"}"><span>${isEnglish ? "ENGLISH" : "ESPAÑOL"}</span></span>
+          <span class="language-tag ${isEnglish ? "en" : "es"}"><span>${isEnglish ? t.english : t.spanish}</span></span>
           ${serie.thumbnail ? `<img src="${serie.thumbnail}" alt="" loading="lazy" draggable="false">` : ""}
           <span class="episode-count">${badge}</span>
         </div>
@@ -1401,15 +1636,15 @@
         const hasFilter = Boolean(query) || currentLang !== "all" || currentGenre !== "all";
 
         homeTitle.textContent = hasFilter
-            ? `${filtered.length} resultado${filtered.length === 1 ? "" : "s"}`
-            : `Todas las series (${catalog.length})`;
+            ? t.results(filtered.length)
+            : `${t.allSeries} (${catalog.length})`;
 
         seriesGrid.innerHTML = "";
 
         if (!filtered.length) {
             seriesGrid.innerHTML = `
           <p style="opacity:.7; grid-column:1/-1">
-            No se encontraron series con esos filtros.
+            ${t.noResults}
           </p>
         `;
 
@@ -1420,10 +1655,10 @@
             const spanish = filtered.filter(serie => serie.language === "es");
             const english = filtered.filter(serie => serie.language === "en");
 
-            appendCategory(`Español (${spanish.length})`, spanish);
-            appendCategory(`English (${english.length})`, english);
+            appendCategory(`${t.spanish} (${spanish.length})`, spanish);
+            appendCategory(`${t.english} (${english.length})`, english);
         } else {
-            const label = currentLang === "es" ? "Español" : "English";
+            const label = currentLang === "es" ? t.spanish : t.english;
             appendCategory(`${label} (${filtered.length})`, filtered);
         }
     }
@@ -1442,13 +1677,14 @@
         const isMultiple = serie.episodes.length > 1;
 
         const serieMeta = isMultiple
-            ? `${serie.episodes.length} videos disponibles`
-            : `${formatDuration(serie.episodes[0]?.duration || 0)} de duración`;
+            ? t.videosAvailable(serie.episodes.length)
+            : `${formatDuration(serie.episodes[0]?.duration || 0)} ${t.duration}`;
 
         const playLabel = isMultiple
-            ? "Ver desde el episodio 1"
-            : "Ver ahora";
+            ? t.watchFromEp1
+            : t.watchNow;
 
+        episodesTitle.textContent = t.episodes;
         episodesTitle.style.display = isMultiple ? "block" : "none";
 
         serieDetails.innerHTML = `
@@ -1480,8 +1716,8 @@
                 button.className = "episode-button";
 
                 const label = episode.episode !== null
-                    ? `Episodio ${episode.episode}`
-                    : "Video";
+                    ? t.episode(episode.episode)
+                    : t.video;
 
                 button.innerHTML = `
               ${episode.thumbnail ? `<img class="episode-thumb" src="${episode.thumbnail}" alt="" loading="lazy" draggable="false">` : ""}
@@ -1627,12 +1863,27 @@
     searchInput.addEventListener("input", renderCatalog);
 
     function buildGenreOptions() {
+        genreFilter.options[0].textContent = t.allGenres;
+
         GENRES.forEach(genre => {
             const option = document.createElement("option");
             option.value = genre.key;
-            option.textContent = genre.label;
+            option.textContent = t.genres[genre.key] || genre.key;
             genreFilter.appendChild(option);
         });
+    }
+
+    function initUILanguage() {
+        document.documentElement.lang = UI_LANG;
+
+        searchInput.placeholder = t.search;
+        loader.textContent = t.loading;
+        episodesTitle.textContent = t.episodes;
+        homeTitle.textContent = t.allSeries;
+
+        langToggle.querySelector('[data-lang="all"]').textContent = t.all;
+        langToggle.querySelector('[data-lang="es"]').textContent = t.spanish;
+        langToggle.querySelector('[data-lang="en"]').textContent = t.english;
     }
 
     async function loadCatalog() {
@@ -1656,6 +1907,7 @@
         }
     }
 
+    initUILanguage();
     buildGenreOptions();
     loadCatalog();
 </script>
