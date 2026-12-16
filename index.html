@@ -1084,7 +1084,7 @@
         if (episode !== null) {
             name = name.replace(
                 new RegExp(
-                        `\\b(?:cap(?:itulo)?|ep(?:isodio)?)\\s*[:.\\-]?\\s*${episode}\\b`,
+                    `\\b(?:cap(?:itulo)?|ep(?:isodio)?)\\s*[:.\\-]?\\s*${episode}\\b`,
                     "i"
                 ),
                 " "
@@ -1092,7 +1092,7 @@
 
             name = name.replace(
                 new RegExp(
-                        `(?:^|\\s)${episode}\\s*(?:lat|latino|esp|español|sub|subtitulado)?\\s*$`,
+                    `(?:^|\\s)${episode}\\s*(?:lat|latino|esp|español|sub|subtitulado)?\\s*$`,
                     "i"
                 ),
                 " "
@@ -1444,26 +1444,27 @@
     }
 
     function routeToSerie(serie) {
-        if (!serie || !serie.episodes[0]) return;
-        history.pushState({}, "", `#/v/${encodeURIComponent(serie.episodes[0].id)}`);
+        if (!serie) return;
+        window.location.assign(`/?serie=${encodeURIComponent(serie.id)}`);
     }
 
     function routeToPlayer(video) {
         if (!video) return;
-        history.pushState({}, "", `#/w/${encodeURIComponent(video.id)}`);
+        window.location.assign(`/?video=${encodeURIComponent(video.id)}`);
     }
 
     function routeToHome() {
-        history.pushState({}, "", "#/");
+        window.location.assign("/");
     }
 
     function handleRoute() {
         if (!catalog.length) return;
 
-        const hash = location.hash.replace(/^#/, "");
+        const params = new URLSearchParams(location.search);
+        const videoId = params.get("video");
+        const serieId = params.get("serie");
 
-        if (hash.startsWith("/w/")) {
-            const videoId = decodeURIComponent(hash.slice(3));
+        if (videoId) {
             const found = findSerieByVideoId(videoId);
 
             if (!found) {
@@ -1471,21 +1472,16 @@
                 return;
             }
 
-            const index = found.serie.episodes.findIndex(item => item.id === videoId);
+            const index = found.serie.episodes.findIndex(
+                item => item.id === videoId
+            );
+
             openPlayer(found.serie.episodes, index >= 0 ? index : 0, false);
             return;
         }
 
-        if (hash.startsWith("/v/")) {
-            const videoId = decodeURIComponent(hash.slice(3));
-            const found = findSerieByVideoId(videoId);
-
-            if (!found) {
-                showScreen("home");
-                return;
-            }
-
-            openSerie(found.serie.id, false);
+        if (serieId) {
+            openSerie(serieId, false);
             return;
         }
 
@@ -1803,12 +1799,18 @@
 
             feed.innerHTML = "";
 
-            if (serie && serie.episodes[0]) {
-                history.pushState({}, "", `#/v/${encodeURIComponent(serie.episodes[0].id)}`);
-            } else {
-                routeToHome();
-            }
+            if (action === "close-player") {
+                const serie = currentSerie;
 
+                feed.innerHTML = "";
+
+                if (serie) {
+                    window.location.assign(`/?serie=${encodeURIComponent(serie.id)}`);
+                } else {
+                    routeToHome();
+                }
+            }
+            
             showScreen("serie");
         }
     });
