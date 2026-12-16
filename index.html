@@ -1472,6 +1472,8 @@
                 return;
             }
 
+            currentSerie = found.serie;
+
             const index = found.serie.episodes.findIndex(
                 item => item.id === videoId
             );
@@ -1803,19 +1805,22 @@
 
             feed.innerHTML = "";
 
-            if (action === "close-player") {
-                const serie = currentSerie;
+            if (serie) {
+                history.replaceState(
+                    {},
+                    "",
+                    `/?serie=${encodeURIComponent(serie.id)}`
+                );
 
-                feed.innerHTML = "";
+                document.title = `${serie.name} | HTTQSReels`;
 
-                if (serie) {
-                    window.location.assign(`/?serie=${encodeURIComponent(serie.id)}`);
-                } else {
-                    routeToHome();
-                }
+                openSerie(serie.id, false);
+
+            } else {
+                history.replaceState({}, "", "/");
+                document.title = "HTTQSReels";
+                showScreen("home");
             }
-            
-            showScreen("serie");
         }
     });
 
