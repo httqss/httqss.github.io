@@ -1663,6 +1663,7 @@
         hideTooltip();
 
         currentSerie = serie;
+        document.title = `${serie.name} | HTTQSReels`;
 
         if (updateRoute) routeToSerie(serie);
 
@@ -1773,6 +1774,9 @@
         hideTooltip();
 
         const selected = episodes[startIndex];
+        if (selected) {
+            document.title = `${selected.title} | HTTQSReels`;
+        }
         if (updateRoute && selected) routeToPlayer(selected);
 
         feed.innerHTML = "";
